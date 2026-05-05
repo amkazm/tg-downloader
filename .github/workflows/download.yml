@@ -1,0 +1,45 @@
+name: Download and Upload
+
+on:
+  workflow_dispatch:
+    inputs:
+      url:
+        required: true
+      chat_id:
+        required: true
+
+jobs:
+  download:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download file
+        run: |
+          mkdir files
+          cd files
+          curl -L "${{ github.event.inputs.url }}" -O
+
+      - name: Get filename
+        id: fname
+        run: |
+          FILE=$(ls files | head -n 1)
+          echo "name=$FILE" >> $GITHUB_OUTPUT
+
+      - name: Create Release
+        id: release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: temp-${{ github.run_id }}
+          name: temp-download
+          files: files/*
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Send link to Worker
+        run: |
+          FILE=${{ steps.fname.outputs.name }}
+          LINK="https://github.com/${{ github.repository }}/releases/download/temp-${{ github.run_id }}/$FILE"
+
+          curl -X POST https://YOUR_WORKER_URL \
+            -H "Content-Type: application/json" \
+            -d "{\"link\":\"$LINK\",\"chat_id\":\"${{ github.event.inputs.chat_id }}\"}"
