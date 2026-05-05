@@ -40,6 +40,6 @@ jobs:
           FILE=${{ steps.fname.outputs.name }}
           LINK="https://github.com/${{ github.repository }}/releases/download/temp-${{ github.run_id }}/$FILE"
 
-          curl -X POST https://YOUR_WORKER_URL \
+          curl -X POST https://g.a-kazempour8.workers.dev \
             -H "Content-Type: application/json" \
             -d "{\"link\":\"$LINK\",\"chat_id\":\"${{ github.event.inputs.chat_id }}\"}"
